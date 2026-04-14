@@ -18,16 +18,12 @@ import java.util.Random;
 public class MainActivity extends AppCompatActivity {
 
     private CountDownTimer countDownTimer;
-    private Button btn1;
-    private Button btn2;
-    private Button btn3;
-    private Button btn4;
-    private Button btn5;
     private TextView textView;
-
 
     private int aktualnaLiczba;
     private int poprzedniaLiczba;
+    private int dobrzeKliknieto = 0;
+
     private long INTERWAL = 1000L;
     private int ILOSC_LICZB = 10;
 
@@ -35,7 +31,7 @@ public class MainActivity extends AppCompatActivity {
     private ArrayList<Integer> wylosowaneGlowne = new ArrayList<>();
     private ArrayList<Boolean> czyMoznaKliknac = new ArrayList<>();
     private Button[] buttonList = new Button[5];
-    private int dobrzeKliknieto = 0;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -55,6 +51,7 @@ public class MainActivity extends AppCompatActivity {
             }
             wylosowaneBtn.add(liczba);
         }
+
         buttonList[0] = findViewById(R.id.btn1);
         buttonList[1] = findViewById(R.id.btn2);
         buttonList[2] = findViewById(R.id.btn3);
@@ -73,10 +70,9 @@ public class MainActivity extends AppCompatActivity {
                             dobrzeKliknieto++;
                             if(dobrzeKliknieto == 5) wygrana();
                         }
-                        else{
-                            temp.setBackgroundColor(Color.parseColor("#FF0000"));
-                        }
+                        else temp.setBackgroundColor(Color.parseColor("#FF0000"));
                         czyMoznaKliknac.set(index, false);
+                        czyKoniec();
                     }
             );
         }
@@ -117,6 +113,17 @@ public class MainActivity extends AppCompatActivity {
                 czyMoznaKliknac.set(i, false);
                 temp.setBackgroundColor(Color.parseColor("#FF0000"));
             }
+        }
+        czyKoniec();
+    }
+    private void czyKoniec(){
+        int liczbaKliknietych = 0;
+        for (int i = 0; i < 5; i++) {
+            if(!czyMoznaKliknac.get(i)) liczbaKliknietych++;
+        }
+        if(liczbaKliknietych == 5) {
+            countDownTimer.cancel();
+            textView.setText("Koniec Gry\n Zdobyto: "+  dobrzeKliknieto +"pkt");
         }
     }
     private void wygrana(){
