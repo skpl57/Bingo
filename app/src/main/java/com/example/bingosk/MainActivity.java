@@ -1,9 +1,8 @@
 package com.example.bingosk;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.os.CountDownTimer;
-import android.os.Handler;
-import android.os.Looper;
 import android.widget.Button;
 import android.widget.TextView;
 
@@ -28,10 +27,15 @@ public class MainActivity extends AppCompatActivity {
 
 
     private int aktualnaLiczba;
-    private long czasNaZgadniecie = 800L;
+    private int poprzedniaLiczba;
+    private long INTERWAL = 1000L;
+    private int ILOSC_LICZB = 10;
+
     private ArrayList<Integer> wylosowaneBtn = new ArrayList<>();
     private ArrayList<Integer> wylosowaneGlowne = new ArrayList<>();
+    private ArrayList<Boolean> czyMoznaKliknac = new ArrayList<>();
     private Button[] buttonList = new Button[5];
+    private int dobrzeKliknieto = 0;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,7 +47,8 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
         textView = findViewById(R.id.textView);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 5; i++) {
+            czyMoznaKliknac.add(true);
             int liczba = losujLiczbe();
             while (wylosowaneBtn.contains(liczba)){
                 liczba = losujLiczbe();
@@ -57,34 +62,65 @@ public class MainActivity extends AppCompatActivity {
         buttonList[4] = findViewById(R.id.btn5);
 
         for (int i = 0; i < 5; i++) {
-            buttonList[i].setText(String.valueOf(wylosowaneBtn.get(i)));
+            Button temp = buttonList[i];
+            int index = i;
+            temp.setText(String.valueOf(wylosowaneBtn.get(i)));
+            temp.setOnClickListener(
+                    v -> {
+                        if (!czyMoznaKliknac.get(index)) return;
+                        if(aktualnaLiczba == Integer.parseInt(temp.getText().toString())){
+                            temp.setBackgroundColor(Color.parseColor("#00FF00"));
+                            dobrzeKliknieto++;
+                            if(dobrzeKliknieto == 5) wygrana();
+                        }
+                        else{
+                            temp.setBackgroundColor(Color.parseColor("#FF0000"));
+                        }
+                        czyMoznaKliknac.set(index, false);
+                    }
+            );
         }
         uruchomZegar();
     }
     private void uruchomZegar(){
-        countDownTimer = new CountDownTimer(czasNaZgadniecie * 100,czasNaZgadniecie) {
+        countDownTimer = new CountDownTimer(INTERWAL * ILOSC_LICZB, INTERWAL) {
             @Override
             public void onFinish() {
-
+                poprzedniaLiczba = aktualnaLiczba;
+                czyByla();
+                textView.setText("Koniec Gry\n Zdobyto: "+  dobrzeKliknieto +"pkt");
             }
-
             @Override
             public void onTick(long l) {
-                if(wylosowaneGlowne.size() == 100) return;
-
                 int liczba = losujLiczbe();
-                while (wylosowaneGlowne.contains(liczba)){
-                    liczba = losujLiczbe();
-                }
+                while (wylosowaneGlowne.contains(liczba)) liczba = losujLiczbe();
                 wylosowaneGlowne.add(liczba);
 
                 textView.setText(String.valueOf(liczba));
+
+                if(wylosowaneGlowne.size() >= 2) poprzedniaLiczba = aktualnaLiczba;
+
+                aktualnaLiczba = liczba;
+                czyByla();
             }
         };
         countDownTimer.start();
     }
     private int losujLiczbe(){
         Random random = new Random();
-        return random.nextInt(99) + 1;
+        return random.nextInt(ILOSC_LICZB) + 1;
+    }
+    private void czyByla(){
+        for (int i = 0; i < 5; i++) {
+            Button temp = buttonList[i];
+            if(Integer.parseInt(temp.getText().toString()) == poprzedniaLiczba && czyMoznaKliknac.get(i)){
+                czyMoznaKliknac.set(i, false);
+                temp.setBackgroundColor(Color.parseColor("#FF0000"));
+            }
+        }
+    }
+    private void wygrana(){
+        countDownTimer.cancel();
+        textView.setText("Wygrana!!!\n Zdobyto: "+  dobrzeKliknieto +"pkt");
     }
 }
