@@ -77,8 +77,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="horizontal"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp">
+            android:paddingLeft="32dp"
+            android:paddingRight="32dp">
 
             <Button
                 android:id="@+id/btn4"
